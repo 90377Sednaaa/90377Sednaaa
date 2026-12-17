@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/header-dither.svg" width="100%" alt="Lean Adrian Murillo" />
+<img src="./assets/header-dither.svg" width="100%" alt="Lean Adrian Murillo — Full-Stack Developer / Computer Vision Researcher" />
 
 <br/>
 
@@ -10,39 +10,26 @@
 
 </div>
 
-CS undergraduate at the **University of Mindanao**. I build web platforms with **Laravel + React** and research **computer vision** for agriculture.
+<img src="./assets/sec-about.svg" width="100%" alt="About" />
+
+<img src="./assets/about.svg" width="100%" alt="CS undergraduate at the University of Mindanao. I build web platforms with Laravel + React and research computer vision for agriculture." />
 
 <img src="./assets/divider.svg" width="100%" alt="" />
 
-## ░▒▓ STACK ▓▒░
+<img src="./assets/sec-stack.svg" width="100%" alt="Stack" />
 
 <img src="./assets/stack.svg" width="100%" alt="Stack: Laravel, PHP, React, Tailwind, JavaScript, HTML/CSS, Flutter, Dart, Python, PyTorch, YOLO, Jupyter, MySQL, PostgreSQL, Firebase, Git, GitHub Actions, Linux, Vite, Figma" />
 
-## ░▒▓ EXPERIENCE ▓▒░
+<img src="./assets/sec-experience.svg" width="100%" alt="Experience" />
 
-**Full-Stack Developer Intern** — Infinity Hub (NurseWay) · `Jul 2026 – Aug 2026`
+<img src="./assets/experience.svg" width="100%" alt="Full-Stack Developer Intern — Infinity Hub (NurseWay), Jul 2026 – Aug 2026: Rebuilt admin, employer, and candidate portals with reusable tables, forms, pagination, skeleton loaders, and micro-interactions. Shipped multi-currency support, a career guide CMS, candidate verification, real-time messaging, and an improved talent search. Secured routes with scoped APIs and role-based access control; covered by 51 automated tests. Computer Vision Researcher — University of Mindanao, 2026 – Present: Custom YOLO architectures with multi-scale attention and dynamic upsampling for agricultural pest detection. Lightweight CNNs with normalization and global average pooling for plant leaf disease classification." />
 
-- Rebuilt admin, employer, and candidate portals with reusable tables, forms, pagination, skeleton loaders, and micro-interactions.
-- Shipped multi-currency support, a career guide CMS, candidate verification, real-time messaging, and an improved talent search.
-- Secured routes with scoped APIs and role-based access control; covered by 51 automated tests.
+<img src="./assets/sec-credentials.svg" width="100%" alt="Credentials" />
 
-**Computer Vision Researcher** — University of Mindanao · `2026 – Present`
-
-- Custom YOLO architectures with multi-scale attention and dynamic upsampling for agricultural pest detection.
-- Lightweight CNNs with normalization and global average pooling for plant leaf disease classification.
-
-## ░▒▓ CREDENTIALS ▓▒░
-
-IT Specialist — **Java** · **Databases** · **Network Security** — Certiport
+<img src="./assets/credentials.svg" width="100%" alt="Certiport IT Specialist: Java, Databases, Network Security" />
 
 <img src="./assets/divider.svg" width="100%" alt="" />
 
-## ░▒▓ CONTRIBUTIONS ▓▒░
+<img src="./assets/sec-contributions.svg" width="100%" alt="Contributions" />
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/contribution-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/contribution-snake-light.svg" />
-    <img alt="Contribution snake" src="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/contribution-snake-dark.svg" width="100%" />
-  </picture>
-</div>
+<img src="./assets/contributions.svg" width="100%" alt="GitHub contribution calendar" />

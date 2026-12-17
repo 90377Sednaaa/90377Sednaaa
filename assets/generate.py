@@ -2,7 +2,9 @@
 """Generate the dithered pixel-art SVG assets used by README.md.
 
 Usage:  python assets/generate.py
-Outputs: header-dither.svg, divider.svg, stack.svg, btn-portfolio.svg, btn-email.svg, btn-connect.svg
+Outputs: header-dither.svg, about.svg, divider.svg, stack.svg, experience.svg,
+         credentials.svg, sec-*.svg, btn-*.svg
+(contributions.svg is generated separately by assets/update_contributions.py)
 """
 from __future__ import annotations
 
@@ -458,7 +460,41 @@ ICONS: dict[str, object] = {
         ".#...#......",
         "..###.......",
     ],
+    "java": [
+        "............",
+        "..o..o..o...",
+        "...o..o..o..",
+        "............",
+        ".########...",
+        ".#......###.",
+        ".#......#.#.",
+        ".#......###.",
+        "..######....",
+        "...####.....",
+        "............",
+        "............",
+    ],
+    "security": [
+        "............",
+        "..########..",
+        ".##########.",
+        ".####..####.",
+        ".####..####.",
+        ".####..####.",
+        ".#####.####.",
+        "..###..###..",
+        "..########..",
+        "...######...",
+        "....####....",
+        "............",
+    ],
 }
+
+CREDENTIAL_CHIPS = [
+    ("JAVA", "java"),
+    ("DATABASES", "mysql"),
+    ("NETWORK SECURITY", "security"),
+]
 
 STACK_CATEGORIES = [
     ("WEB", [("LARAVEL", "laravel"), ("PHP", "php"), ("REACT", "react"), ("TAILWIND", "tailwind"), ("JAVASCRIPT", "javascript"), ("HTML/CSS", "html")]),
@@ -809,14 +845,246 @@ def build_stack() -> str:
     )
 
 
+CARD_DEFS = (
+    '<defs><pattern id="sh" width="4" height="4" patternUnits="userSpaceOnUse">'
+    '<rect width="2" height="2" fill="#6E6E6E"/><rect x="2" y="2" width="2" height="2" fill="#6E6E6E"/>'
+    "</pattern></defs>"
+)
+
+
+def card_shell(W: int, H: int) -> tuple[str, str]:
+    open_ = f'<rect width="{W}" height="{H}" rx="12" fill="{BG}"/>'
+    close = f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="11" fill="none" stroke="{BORDER}" stroke-width="1.5"/>'
+    return open_, close
+
+
+def chip_elements(x: int, cy: int, cw: int, name: str, key: str, h: int = 38) -> tuple[str, str]:
+    outer = f"M4 0H{cw - 4}L{cw} 4V{h - 4}L{cw - 4} {h}H4L0 {h - 4}V4Z"
+    inner = f"M5 2H{cw - 5}L{cw - 2} 5V{h - 5}L{cw - 5} {h - 2}H5L2 {h - 5}V5Z"
+    shadow = f'<path d="{outer}" transform="translate({x + 3} {cy + 3})" fill="url(#sh)"/>'
+    parts = [
+        f'<g transform="translate({x} {cy})">',
+        f'<path d="{outer}" fill="#3C3C3C"/>',
+        f'<path d="{inner}" fill="#141414"/>',
+        '<g shape-rendering="crispEdges">',
+    ]
+    for p in icon_paths(key, 12, (h - 24) // 2):
+        parts.append(p)
+    parts.append(f'<path d="{text_path(name, 12 + 24 + 8, (h - 14) // 2, 2)}" fill="#E4E4E4"/>')
+    parts.append("</g></g>")
+    return shadow, "".join(parts)
+
+
+def wrap_text(text: str, max_chars: int) -> list[str]:
+    words = text.upper().split()
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if len(cand) <= max_chars:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def build_section_header(title: str) -> str:
+    W, H = 850, 40
+    parts: list[str] = []
+    # ░▒▓ pixel blocks (4px cells, 16x16 each, 4px gaps)
+    cells_by_color: dict[str, set[tuple[int, int]]] = {}
+    for bi, (bx, color) in enumerate([(4, MUTED), (24, LIGHT), (44, WHITE)]):
+        density = 4 + bi * 4
+        cells = cells_by_color.setdefault(color, set())
+        for r in range(4):
+            for c in range(4):
+                if BAYER[r][c] < density:
+                    cells.add((bx // 4 + c, 3 + r))
+    for color, cells in cells_by_color.items():
+        parts.append(f'<path d="{runs_path(cells, 4)}" fill="{color}"/>')
+    # title
+    tw = text_width(title, 3)
+    parts.append(f'<path d="{text_path(title, 72, 9, 3)}" fill="{WHITE}"/>')
+    # dithered rule fading to the right
+    rule_start = 72 + tw + 16
+    c0 = (rule_start + 3) // 4
+    n = 212 - c0
+    rule_cells: set[tuple[int, int]] = set()
+    for i in range(n):
+        d = (1.0 - i / max(1, n - 1)) ** 0.8
+        T = BAYER[0][(c0 + i) % 4]
+        if d * 16 > T + 0.5:
+            rule_cells.add((c0 + i, 4))
+    if rule_cells:
+        parts.append(f'<path d="{runs_path(rule_cells, 4, 0, 2)}" fill="{LIGHT}"/>')
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{title.title()}">\n'
+        f"  <g shape-rendering=\"crispEdges\">" + "".join(parts) + "</g>\n</svg>\n"
+    )
+
+
+def build_about() -> str:
+    W, H = 850, 120
+    body: list[str] = []
+    tx, ty, ts = 26, 24, 72
+    outer = f"M6 0H{ts - 6}L{ts} 6V{ts - 6}L{ts - 6} {ts}H6L0 {ts - 6}V6Z"
+    inner = f"M7 2H{ts - 7}L{ts - 2} 7V{ts - 7}L{ts - 7} {ts - 2}H7L2 {ts - 7}V7Z"
+    body.append(f'<path d="{outer}" transform="translate({tx + 3} {ty + 3})" fill="url(#sh)"/>')
+    body.append(
+        f'<g transform="translate({tx} {ty})"><path d="{outer}" fill="#3C3C3C"/>'
+        f'<path d="{inner}" fill="#141414"/></g>'
+    )
+    lm = "LM"
+    lw = text_width(lm, 5)
+    body.append(f'<path d="{text_path(lm, tx + (ts - lw) // 2, ty + (ts - 35) // 2, 5)}" fill="{WHITE}"/>')
+
+    lines = [
+        [("CS UNDERGRAD AT ", LIGHT), ("UNIVERSITY OF MINDANAO.", WHITE)],
+        [("I BUILD WEB PLATFORMS WITH ", LIGHT), ("LARAVEL + REACT", WHITE)],
+        [("AND RESEARCH ", LIGHT), ("COMPUTER VISION", WHITE), (" FOR AGRICULTURE.", LIGHT)],
+    ]
+    text_els: list[str] = []
+    ty0 = 29
+    for i, parts in enumerate(lines):
+        segs, _ = segments(parts, 122, ty0 + i * 24, 2)
+        for d, color in segs:
+            text_els.append(f'<path d="{d}" fill="{color}"/>')
+    body.append('<g shape-rendering="crispEdges">' + "".join(text_els) + "</g>")
+
+    open_, close = card_shell(W, H)
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="About">\n'
+        f"  {CARD_DEFS}\n  {open_}\n  "
+        + "\n  ".join(body)
+        + f"\n  {close}\n</svg>\n"
+    )
+
+
+def build_experience() -> str:
+    W, PAD = 850, 26
+    RIGHT = W - PAD
+    CHIP_H = 24
+    ENTRIES = [
+        {
+            "title": "FULL-STACK DEVELOPER INTERN",
+            "meta": "INFINITY HUB (NURSEWAY)",
+            "date": "JUL 2026 - AUG 2026",
+            "bullets": [
+                "Rebuilt admin, employer, and candidate portals with reusable tables, forms, pagination, skeleton loaders, and micro-interactions.",
+                "Shipped multi-currency support, a career guide CMS, candidate verification, real-time messaging, and an improved talent search.",
+                "Secured routes with scoped APIs and role-based access control; covered by 51 automated tests.",
+            ],
+        },
+        {
+            "title": "COMPUTER VISION RESEARCHER",
+            "meta": "UNIVERSITY OF MINDANAO",
+            "date": "2026 - PRESENT",
+            "bullets": [
+                "Custom YOLO architectures with multi-scale attention and dynamic upsampling for agricultural pest detection.",
+                "Lightweight CNNs with normalization and global average pooling for plant leaf disease classification.",
+            ],
+        },
+    ]
+    MAX_CHARS = 64
+    els: list[str] = []
+    y = 26
+    for idx, e in enumerate(ENTRIES):
+        els.append(f'<path d="{text_path(e["title"], PAD, y, 3)}" fill="{WHITE}"/>')
+        y += 21 + 12
+        meta_y = y
+        els.append(f'<path d="{text_path(e["meta"], PAD, meta_y, 2)}" fill="{LIGHT}"/>')
+        dw = text_width(e["date"], 2)
+        cw = dw + 24
+        cx = RIGHT - cw
+        cy = meta_y - 5
+        outer = f"M3 0H{cw - 3}L{cw} 3V{CHIP_H - 3}L{cw - 3} {CHIP_H}H3L0 {CHIP_H - 3}V3Z"
+        inner = f"M4 2H{cw - 4}L{cw - 2} 4V{CHIP_H - 4}L{cw - 4} {CHIP_H - 2}H4L2 {CHIP_H - 4}V4Z"
+        els.append(
+            f'<g transform="translate({cx} {cy})"><path d="{outer}" fill="#3C3C3C"/>'
+            f'<path d="{inner}" fill="#141414"/></g>'
+        )
+        els.append(f'<path d="{text_path(e["date"], cx + 12, meta_y, 2)}" fill="{LIGHT}"/>')
+        y += 14 + 16
+        for b in e["bullets"]:
+            lines = wrap_text(b, MAX_CHARS)
+            els.append(f'<rect x="{PAD + 2}" y="{y + 4}" width="6" height="6" fill="{MID}"/>')
+            for line in lines:
+                els.append(f'<path d="{text_path(line, PAD + 22, y, 2)}" fill="{LIGHT}"/>')
+                y += 20
+            y += 6
+        if idx < len(ENTRIES) - 1:
+            y += 8
+            # dithered separator line
+            n = (RIGHT - PAD) // 4
+            sep_cells: set[tuple[int, int]] = set()
+            for i in range(n):
+                d = min(1.0, (i + 1) / 8.0, (n - i) / 8.0) * 0.6
+                T = BAYER[0][i % 4]
+                if d * 16 > T + 0.5:
+                    sep_cells.add((i, 0))
+            els.append(f'<path d="{runs_path(sep_cells, 4, PAD, y)}" fill="#4A4A4A"/>')
+            y += 4 + 18
+    H = y - 6 + 26
+
+    open_, close = card_shell(W, H)
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Experience">\n'
+        f"  {open_}\n  "
+        + "\n  ".join(els)
+        + f"\n  {close}\n</svg>\n"
+    )
+
+
+def build_credentials() -> str:
+    W, PAD_X, PAD_Y, CHIP_H = 850, 26, 24, 38
+    H = PAD_Y + CHIP_H + PAD_Y
+    body: list[str] = []
+    segs, _ = segments([(">", MUTED), (" CERTIPORT", LIGHT)], PAD_X, PAD_Y + 12, 2)
+    labels = "".join(f'<path d="{d}" fill="{color}"/>' for d, color in segs)
+    body.append(f'<g shape-rendering="crispEdges">{labels}</g>')
+    x = 190
+    shadows, chips = [], []
+    for name, key in CREDENTIAL_CHIPS:
+        cw = text_width(name, 2) + 56
+        sh, ch = chip_elements(x, PAD_Y, cw, name, key, CHIP_H)
+        shadows.append(sh)
+        chips.append(ch)
+        x += cw + 8
+    body.append('<g opacity="0.55">' + "".join(shadows) + "</g>")
+    body.extend(chips)
+    open_, close = card_shell(W, H)
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Credentials">\n'
+        f"  {CARD_DEFS}\n  {open_}\n  "
+        + "\n  ".join(body)
+        + f"\n  {close}\n</svg>\n"
+    )
+
+
 def main() -> None:
-    (OUT / "header-dither.svg").write_text(build_header(), encoding="utf-8")
-    (OUT / "divider.svg").write_text(build_divider(), encoding="utf-8")
-    (OUT / "stack.svg").write_text(build_stack(), encoding="utf-8")
-    (OUT / "btn-portfolio.svg").write_text(build_button("PORTFOLIO", "#E6E6E6"), encoding="utf-8")
-    (OUT / "btn-email.svg").write_text(build_button("EMAIL", "#B4B4B4"), encoding="utf-8")
-    (OUT / "btn-connect.svg").write_text(build_button("CONNECT", "#8E8E8E"), encoding="utf-8")
-    for name in ("header-dither.svg", "divider.svg", "stack.svg", "btn-portfolio.svg", "btn-email.svg", "btn-connect.svg"):
+    outputs = {
+        "header-dither.svg": build_header(),
+        "about.svg": build_about(),
+        "divider.svg": build_divider(),
+        "stack.svg": build_stack(),
+        "experience.svg": build_experience(),
+        "credentials.svg": build_credentials(),
+        "sec-about.svg": build_section_header("ABOUT"),
+        "sec-stack.svg": build_section_header("STACK"),
+        "sec-experience.svg": build_section_header("EXPERIENCE"),
+        "sec-credentials.svg": build_section_header("CREDENTIALS"),
+        "sec-contributions.svg": build_section_header("CONTRIBUTIONS"),
+        "btn-portfolio.svg": build_button("PORTFOLIO", "#E6E6E6"),
+        "btn-email.svg": build_button("EMAIL", "#B4B4B4"),
+        "btn-connect.svg": build_button("CONNECT", "#8E8E8E"),
+    }
+    for name, svg in outputs.items():
+        (OUT / name).write_text(svg, encoding="utf-8")
+    for name in outputs:
         print(f"wrote assets/{name} ({(OUT / name).stat().st_size / 1024:.1f} KB)")
 
 
