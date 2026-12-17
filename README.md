@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="Lean Adrian Murillo" />
+<img src="./assets/header-dither.svg" width="100%" alt="Lean Adrian Murillo" />
 
 <br/>
 

@@ -2,7 +2,7 @@
 """Generate the dithered pixel-art SVG assets used by README.md.
 
 Usage:  python assets/generate.py
-Outputs: header.svg, divider.svg, btn-portfolio.svg, btn-email.svg, btn-connect.svg
+Outputs: header-dither.svg, divider.svg, btn-portfolio.svg, btn-email.svg, btn-connect.svg
 """
 from __future__ import annotations
 
@@ -422,12 +422,12 @@ def build_button(label: str, accent: str) -> str:
 
 
 def main() -> None:
-    (OUT / "header.svg").write_text(build_header(), encoding="utf-8")
+    (OUT / "header-dither.svg").write_text(build_header(), encoding="utf-8")
     (OUT / "divider.svg").write_text(build_divider(), encoding="utf-8")
     (OUT / "btn-portfolio.svg").write_text(build_button("PORTFOLIO", "#E6E6E6"), encoding="utf-8")
     (OUT / "btn-email.svg").write_text(build_button("EMAIL", "#B4B4B4"), encoding="utf-8")
     (OUT / "btn-connect.svg").write_text(build_button("CONNECT", "#8E8E8E"), encoding="utf-8")
-    for name in ("header.svg", "divider.svg", "btn-portfolio.svg", "btn-email.svg", "btn-connect.svg"):
+    for name in ("header-dither.svg", "divider.svg", "btn-portfolio.svg", "btn-email.svg", "btn-connect.svg"):
         print(f"wrote assets/{name} ({(OUT / name).stat().st_size / 1024:.1f} KB)")
 
 
