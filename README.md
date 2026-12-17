@@ -16,11 +16,7 @@ CS undergraduate at the **University of Mindanao**. I build web platforms with *
 
 ## ░▒▓ STACK ▓▒░
 
-- **Web** — Laravel · PHP · React · Tailwind · JavaScript · HTML/CSS
-- **Mobile** — Flutter · Dart
-- **AI / Vision** — Python · PyTorch · YOLO · Jupyter
-- **Data** — MySQL · PostgreSQL · Firebase
-- **Tools** — Git · GitHub Actions · Linux (HPC) · Vite · Figma
+<img src="./assets/stack.svg" width="100%" alt="Stack: Laravel, PHP, React, Tailwind, JavaScript, HTML/CSS, Flutter, Dart, Python, PyTorch, YOLO, Jupyter, MySQL, PostgreSQL, Firebase, Git, GitHub Actions, Linux, Vite, Figma" />
 
 ## ░▒▓ EXPERIENCE ▓▒░
 

@@ -2,7 +2,7 @@
 """Generate the dithered pixel-art SVG assets used by README.md.
 
 Usage:  python assets/generate.py
-Outputs: header-dither.svg, divider.svg, btn-portfolio.svg, btn-email.svg, btn-connect.svg
+Outputs: header-dither.svg, divider.svg, stack.svg, btn-portfolio.svg, btn-email.svg, btn-connect.svg
 """
 from __future__ import annotations
 
@@ -173,6 +173,300 @@ def grid_paths(grid: dict[tuple[int, int], str], cell: int = 4) -> str:
     for color, cells in by_color.items():
         out.append(f'<path d="{runs_path(cells, cell)}" fill="{color}"/>')
     return "\n  ".join(out)
+
+
+# ── 12x12 pixel icons for the stack panel ──────────────────────────────────
+# '#' = light pixel, 'o' = mid-gray pixel, '.' = empty
+ICONS: dict[str, object] = {
+    "laravel": [
+        "............",
+        "..####......",
+        "..####......",
+        "..####......",
+        "..####......",
+        "..####......",
+        "..####......",
+        "..####......",
+        "..#######...",
+        "..########..",
+        "............",
+        "............",
+    ],
+    "php": [
+        "............",
+        "..########..",
+        ".#........#.",
+        "#...####...#",
+        "#...#..#...#",
+        "#...#..#...#",
+        "#...####...#",
+        "#...#......#",
+        "#...#......#",
+        ".#........#.",
+        "..########..",
+        "............",
+    ],
+    "react": [
+        "............",
+        "...##..##...",
+        ".....##.....",
+        ".....##.....",
+        "..###..###..",
+        "##.#.oo.#.##",
+        "##.#.oo.#.##",
+        "..###..###..",
+        ".....##.....",
+        ".....##.....",
+        "...##..##...",
+        "............",
+    ],
+    "tailwind": [
+        "............",
+        "..###....##.",
+        ".#...#..#..#",
+        "#....##.#...",
+        "............",
+        "..###....##.",
+        ".#...#..#..#",
+        "#....##.#...",
+        "............",
+        "............",
+        "............",
+        "............",
+    ],
+    "javascript": [
+        "............",
+        "..###..####.",
+        "....#.#.....",
+        "....#.#.....",
+        "....#..###..",
+        "....#.....#.",
+        "....#.....#.",
+        "#...#.....#.",
+        "#...#.#...#.",
+        ".###...###..",
+        "............",
+        "............",
+    ],
+    "html": [
+        "............",
+        "............",
+        "..#.....##..",
+        ".#.....#..#.",
+        "#.....#....#",
+        ".#...#....#.",
+        "..#.#....#..",
+        "...#........",
+        "............",
+        "............",
+        "............",
+        "............",
+    ],
+    "flutter": [
+        "..........##",
+        ".........##.",
+        "........##..",
+        ".......##...",
+        "......##....",
+        ".....##.....",
+        "....####....",
+        "...##..##...",
+        "..##....##..",
+        ".##......##.",
+        "##........##",
+        "............",
+    ],
+    "dart": [
+        ".........###",
+        "........####",
+        ".......####.",
+        "......####..",
+        ".....####...",
+        "....####....",
+        "...####.....",
+        "..###.......",
+        ".##.........",
+        "#...........",
+        "............",
+        "............",
+    ],
+    "python": [
+        "............",
+        ".#########..",
+        ".#.#######..",
+        ".####...##..",
+        ".####...##..",
+        ".....#####..",
+        "..ooooo.....",
+        ".oo...oooo..",
+        ".oo...oooo..",
+        ".ooooooo.o..",
+        ".ooooooooo..",
+        "............",
+    ],
+    "pytorch": [
+        ".....###....",
+        "....#####...",
+        "...###.###..",
+        "...##...##..",
+        "..###...##..",
+        "..##....###.",
+        "..##.##.##..",
+        "..###.##.##.",
+        "...##...#...",
+        "....#####...",
+        "............",
+        "............",
+    ],
+    "yolo": [
+        "###......###",
+        "#..........#",
+        "#..........#",
+        "............",
+        "....####....",
+        "...#....#...",
+        "...#.##.#...",
+        "...#....#...",
+        "....####....",
+        "............",
+        "#..........#",
+        "###......###",
+    ],
+    "jupyter": [
+        "....####....",
+        "...#....#...",
+        "..#..o...#..",
+        ".#......o.#.",
+        ".#........#.",
+        "#....o.....#",
+        "#..........#",
+        ".#........#.",
+        ".#..o.....#.",
+        "..#......#..",
+        "...#....#...",
+        "....####....",
+    ],
+    "mysql": [
+        "..########..",
+        ".#........#.",
+        "#..######..#",
+        "#..#....#..#",
+        "#..######..#",
+        "#..........#",
+        "#..######..#",
+        "#..#....#..#",
+        "#..######..#",
+        ".#........#.",
+        "..########..",
+        "............",
+    ],
+    "postgresql": [
+        "............",
+        "..#......#..",
+        ".##......##.",
+        "############",
+        "###..##..###",
+        "###..##..###",
+        "############",
+        ".##########.",
+        "..###..###..",
+        "...######...",
+        "....####....",
+        "............",
+    ],
+    "firebase": [
+        ".....oo.....",
+        "....o##o....",
+        "....####....",
+        "...##.##o...",
+        "...##..##...",
+        "..##...###..",
+        "..##....##..",
+        "..###...##..",
+        "...##..###..",
+        "...######...",
+        "....####....",
+        "............",
+    ],
+    "git": [
+        ".....###....",
+        ".....#o#....",
+        ".....###....",
+        "......#.....",
+        "......#.....",
+        "..###.#.....",
+        "..#o#.#.....",
+        "..###.#.....",
+        "......#.....",
+        "......###...",
+        "......#o#...",
+        "......###...",
+    ],
+    "actions": [
+        "..########..",
+        ".#........#.",
+        "#...##.....#",
+        "#...###....#",
+        "#...####...#",
+        "#...#####..#",
+        "#...####...#",
+        "#...###....#",
+        "#...##.....#",
+        ".#........#.",
+        "..########..",
+        "............",
+    ],
+    "linux": [
+        "............",
+        "............",
+        ".##.......##",
+        "..##......##",
+        "...##.....##",
+        "..##......##",
+        ".##.......##",
+        "..........##",
+        "..........##",
+        "............",
+        "............",
+        "............",
+    ],
+    "vite": [
+        ".....#####..",
+        "....#####...",
+        "....####....",
+        "...#####....",
+        "..#####.....",
+        "..####......",
+        ".#####......",
+        ".####.......",
+        "..##........",
+        ".##.........",
+        "##..........",
+        "#...........",
+    ],
+    "figma": [
+        "............",
+        "..###...ooo.",
+        ".#...#.o...o",
+        "..###...ooo.",
+        "............",
+        "..###...ooo.",
+        ".#...#.o...o",
+        "..###...ooo.",
+        "............",
+        "..###.......",
+        ".#...#......",
+        "..###.......",
+    ],
+}
+
+STACK_CATEGORIES = [
+    ("WEB", [("LARAVEL", "laravel"), ("PHP", "php"), ("REACT", "react"), ("TAILWIND", "tailwind"), ("JAVASCRIPT", "javascript"), ("HTML/CSS", "html")]),
+    ("MOBILE", [("FLUTTER", "flutter"), ("DART", "dart")]),
+    ("AI / VISION", [("PYTHON", "python"), ("PYTORCH", "pytorch"), ("YOLO", "yolo"), ("JUPYTER", "jupyter")]),
+    ("DATA", [("MYSQL", "mysql"), ("POSTGRESQL", "postgresql"), ("FIREBASE", "firebase")]),
+    ("TOOLS", [("GIT", "git"), ("GH ACTIONS", "actions"), ("LINUX", "linux"), ("VITE", "vite"), ("FIGMA", "figma")]),
+]
 
 
 # ── header banner ──────────────────────────────────────────────────────────
@@ -417,13 +711,112 @@ def build_button(label: str, accent: str) -> str:
     )
 
 
+# ── stack panel ────────────────────────────────────────────────────────────
+def icon_paths(key: str, x: int, y: int, px: int = 2) -> list[str]:
+    """Render a 12x12 pixel icon (24x24 at px=2) as SVG paths."""
+    icon = ICONS[key]
+    if isinstance(icon, tuple):
+        _, text, scale = icon
+        w = text_width(text, scale)
+        h = 7 * scale
+        ox = x + (12 * px - w) // 2
+        oy = y + (12 * px - h) // 2
+        return [f'<path d="{text_path(text, ox, oy, scale)}" fill="{WHITE}"/>']
+    light: set[tuple[int, int]] = set()
+    mid: set[tuple[int, int]] = set()
+    for r, row in enumerate(icon):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                light.add((c, r))
+            elif ch == "o":
+                mid.add((c, r))
+    out = []
+    if light:
+        out.append(f'<path d="{runs_path(light, px, x, y)}" fill="{WHITE}"/>')
+    if mid:
+        out.append(f'<path d="{runs_path(mid, px, x, y)}" fill="{MID}"/>')
+    return out
+
+
+def build_stack() -> str:
+    W = 850
+    PAD_X, PAD_Y = 26, 24
+    CHIPS_X = 190
+    RIGHT = W - PAD_X
+    CHIP_H, ROW_GAP, CAT_GAP = 38, 8, 16
+    ICON = 24
+
+    placed: list[tuple[int, int, int, str, str]] = []
+    labels: list[tuple[str, int]] = []
+    y = PAD_Y
+    for label, items in STACK_CATEGORIES:
+        labels.append((label, y))
+        x = CHIPS_X
+        for name, key in items:
+            tw = text_width(name, 2)
+            cw = 12 + ICON + 8 + tw + 12
+            if x > CHIPS_X and x + cw > RIGHT:
+                x = CHIPS_X
+                y += CHIP_H + ROW_GAP
+            placed.append((x, y, cw, name, key))
+            x += cw + 8
+        y += CHIP_H + CAT_GAP
+    H = y - CAT_GAP + PAD_Y
+
+    body: list[str] = []
+    body.append(f'<rect width="{W}" height="{H}" rx="12" fill="{BG}"/>')
+
+    # category labels
+    label_els = []
+    for label, ly in labels:
+        segs, _ = segments([(">", MUTED), (" " + label, LIGHT)], PAD_X, ly + 12, 2)
+        for d, color in segs:
+            label_els.append(f'<path d="{d}" fill="{color}"/>')
+    body.append('<g shape-rendering="crispEdges">' + "".join(label_els) + "</g>")
+
+    # chips (dither shadow pass, then bodies)
+    shadows: list[str] = []
+    chips: list[str] = []
+    for x, cy, cw, name, key in placed:
+        outer = f"M4 0H{cw - 4}L{cw} 4V{CHIP_H - 4}L{cw - 4} {CHIP_H}H4L0 {CHIP_H - 4}V4Z"
+        inner = f"M5 2H{cw - 5}L{cw - 2} 5V{CHIP_H - 5}L{cw - 5} {CHIP_H - 2}H5L2 {CHIP_H - 5}V5Z"
+        shadows.append(f'<path d="{outer}" transform="translate({x + 3} {cy + 3})" fill="url(#sh)"/>')
+        chips.append(f'<g transform="translate({x} {cy})">')
+        chips.append(f'  <path d="{outer}" fill="#3C3C3C"/>')
+        chips.append(f'  <path d="{inner}" fill="#141414"/>')
+        chips.append('  <g shape-rendering="crispEdges">')
+        for p in icon_paths(key, 12, (CHIP_H - ICON) // 2):
+            chips.append("    " + p)
+        chips.append(f'    <path d="{text_path(name, 12 + ICON + 8, (CHIP_H - 14) // 2, 2)}" fill="#E4E4E4"/>')
+        chips.append("  </g>")
+        chips.append("</g>")
+
+    body.append('<g opacity="0.55">' + "".join(shadows) + "</g>")
+    body.extend(chips)
+
+    body.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="11" fill="none" stroke="{BORDER}" stroke-width="1.5"/>')
+
+    defs = (
+        '<defs><pattern id="sh" width="4" height="4" patternUnits="userSpaceOnUse">'
+        '<rect width="2" height="2" fill="#6E6E6E"/><rect x="2" y="2" width="2" height="2" fill="#6E6E6E"/>'
+        "</pattern></defs>"
+    )
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Technical stack">\n'
+        f"  {defs}\n  "
+        + "\n  ".join(body)
+        + "\n</svg>\n"
+    )
+
+
 def main() -> None:
     (OUT / "header-dither.svg").write_text(build_header(), encoding="utf-8")
     (OUT / "divider.svg").write_text(build_divider(), encoding="utf-8")
+    (OUT / "stack.svg").write_text(build_stack(), encoding="utf-8")
     (OUT / "btn-portfolio.svg").write_text(build_button("PORTFOLIO", "#E6E6E6"), encoding="utf-8")
     (OUT / "btn-email.svg").write_text(build_button("EMAIL", "#B4B4B4"), encoding="utf-8")
     (OUT / "btn-connect.svg").write_text(build_button("CONNECT", "#8E8E8E"), encoding="utf-8")
-    for name in ("header-dither.svg", "divider.svg", "btn-portfolio.svg", "btn-email.svg", "btn-connect.svg"):
+    for name in ("header-dither.svg", "divider.svg", "stack.svg", "btn-portfolio.svg", "btn-email.svg", "btn-connect.svg"):
         print(f"wrote assets/{name} ({(OUT / name).stat().st_size / 1024:.1f} KB)")
 
 
