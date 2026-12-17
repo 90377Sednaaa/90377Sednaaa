@@ -1,0 +1,10 @@
+<svg viewBox="0 0 146 42" width="146" height="42" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Connect">
+  <defs><pattern id="sh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#8E8E8E"/><rect x="2" y="2" width="2" height="2" fill="#8E8E8E"/></pattern></defs>
+  <path d="M4 0H138L142 4V34L138 38H4L0 34V4Z" transform="translate(3 3)" fill="url(#sh)" opacity="0.8"/>
+  <g shape-rendering="crispEdges">
+    <path d="M4 0H138L142 4V34L138 38H4L0 34V4Z" fill="#8E8E8E"/>
+    <path d="M5 2H137L140 5V33L137 36H5L2 33V5Z" fill="#121212"/>
+    <path d="M18 12h2v2h-2zM20 14h2v2h-2zM22 16h2v2h-2zM24 18h2v2h-2zM22 20h2v2h-2zM20 22h2v2h-2zM18 24h2v2h-2z" fill="#8E8E8E"/>
+    <path d="M44 12h6v2h-6zM42 14h2v2h-2zM50 14h2v2h-2zM42 16h2v2h-2zM42 18h2v2h-2zM42 20h2v2h-2zM42 22h2v2h-2zM50 22h2v2h-2zM44 24h6v2h-6zM56 12h6v2h-6zM54 14h2v2h-2zM62 14h2v2h-2zM54 16h2v2h-2zM62 16h2v2h-2zM54 18h2v2h-2zM62 18h2v2h-2zM54 20h2v2h-2zM62 20h2v2h-2zM54 22h2v2h-2zM62 22h2v2h-2zM56 24h6v2h-6zM66 12h2v2h-2zM74 12h2v2h-2zM66 14h4v2h-4zM74 14h2v2h-2zM66 16h2v2h-2zM70 16h2v2h-2zM74 16h2v2h-2zM66 18h2v2h-2zM72 18h4v2h-4zM66 20h2v2h-2zM74 20h2v2h-2zM66 22h2v2h-2zM74 22h2v2h-2zM66 24h2v2h-2zM74 24h2v2h-2zM78 12h2v2h-2zM86 12h2v2h-2zM78 14h4v2h-4zM86 14h2v2h-2zM78 16h2v2h-2zM82 16h2v2h-2zM86 16h2v2h-2zM78 18h2v2h-2zM84 18h4v2h-4zM78 20h2v2h-2zM86 20h2v2h-2zM78 22h2v2h-2zM86 22h2v2h-2zM78 24h2v2h-2zM86 24h2v2h-2zM90 12h10v2h-10zM90 14h2v2h-2zM90 16h2v2h-2zM90 18h8v2h-8zM90 20h2v2h-2zM90 22h2v2h-2zM90 24h10v2h-10zM104 12h6v2h-6zM102 14h2v2h-2zM110 14h2v2h-2zM102 16h2v2h-2zM102 18h2v2h-2zM102 20h2v2h-2zM102 22h2v2h-2zM110 22h2v2h-2zM104 24h6v2h-6zM114 12h10v2h-10zM118 14h2v2h-2zM118 16h2v2h-2zM118 18h2v2h-2zM118 20h2v2h-2zM118 22h2v2h-2zM118 24h2v2h-2z" fill="#F2F2F2"/>
+  </g>
+</svg>

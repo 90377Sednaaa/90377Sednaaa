@@ -1,0 +1,435 @@
+#!/usr/bin/env python3
+"""Generate the dithered pixel-art SVG assets used by README.md.
+
+Usage:  python assets/generate.py
+Outputs: header.svg, divider.svg, btn-portfolio.svg, btn-email.svg, btn-connect.svg
+"""
+from __future__ import annotations
+
+import math
+import random
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent
+
+# ── monochrome palette ─────────────────────────────────────────────────────
+BG = "#0B0B0B"
+PANEL = "#121212"
+BORDER = "#2A2A2A"
+WHITE = "#F2F2F2"
+LIGHT = "#CFCFCF"
+MID = "#9A9A9A"
+MUTED = "#6E6E6E"
+DIM = "#444444"
+
+# ── 5x7 pixel font ─────────────────────────────────────────────────────────
+FONT = {
+    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."],
+    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+    "J": ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
+    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+    "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
+    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+    "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+    "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+    "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+    "3": ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+    "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
+    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+    "6": [".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."],
+    "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
+    "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+    "9": [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."],
+    " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+    ".": [".....", ".....", ".....", ".....", ".....", ".##..", ".##.."],
+    ",": [".....", ".....", ".....", ".....", ".##..", ".##..", ".#..."],
+    ":": [".....", ".##..", ".##..", ".....", ".##..", ".##..", "....."],
+    "-": [".....", ".....", ".....", ".###.", ".....", ".....", "....."],
+    "_": [".....", ".....", ".....", ".....", ".....", ".....", "#####"],
+    "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
+    "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
+    ">": ["#....", ".#...", "..#..", "...#.", "..#..", ".#...", "#...."],
+    "<": ["....#", "...#.", "..#..", ".#...", "..#..", "...#.", "....#"],
+    "[": [".###.", ".#...", ".#...", ".#...", ".#...", ".#...", ".###."],
+    "]": [".###.", "...#.", "...#.", "...#.", "...#.", "...#.", ".###."],
+    "(": ["..#..", ".#...", "#....", "#....", "#....", ".#...", "..#.."],
+    ")": ["..#..", "...#.", "....#", "....#", "....#", "...#.", "..#.."],
+    "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+    "?": [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."],
+    "'": ["..#..", "..#..", ".....", ".....", ".....", ".....", "....."],
+    "@": [".###.", "#...#", "#.###", "#.#.#", "#.###", "#....", ".###."],
+    "#": [".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."],
+    "&": [".##..", "#..#.", "#.#..", ".#...", "#.#.#", "#..#.", ".##.#"],
+    "*": [".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."],
+    "=": [".....", ".....", "#####", ".....", "#####", ".....", "....."],
+    "·": [".....", ".....", ".....", ".##..", ".##..", ".....", "....."],
+}
+
+BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+]
+
+
+# ── helpers ────────────────────────────────────────────────────────────────
+def text_width(text: str, scale: int, tracking: int = 1) -> int:
+    if not text:
+        return 0
+    return (len(text) * (5 + tracking) - tracking) * scale
+
+
+def text_path(text: str, x: float, y: float, scale: int, tracking: int = 1) -> str:
+    """SVG path data for pixel text; horizontal runs are merged."""
+    parts: list[str] = []
+    cx = x
+    for ch in text.upper():
+        glyph = FONT.get(ch, FONT[" "])
+        for r, row in enumerate(glyph):
+            c = 0
+            while c < 5:
+                if row[c] == "#":
+                    start = c
+                    while c < 5 and row[c] == "#":
+                        c += 1
+                    rx = cx + start * scale
+                    ry = y + r * scale
+                    rw = (c - start) * scale
+                    parts.append(f"M{rx:g} {ry:g}h{rw}v{scale}h-{rw}z")
+                else:
+                    c += 1
+        cx += (5 + tracking) * scale
+    return "".join(parts)
+
+
+def segments(parts: list[tuple[str, str]], x: float, y: float, scale: int, tracking: int = 1):
+    """Draw colored text segments one after another. Returns ([(d, color)], end_x)."""
+    out: list[tuple[str, str]] = []
+    cx = x
+    for text, color in parts:
+        d = text_path(text, cx, y, scale, tracking)
+        if d:
+            out.append((d, color))
+        cx += text_width(text, scale, tracking) + tracking * scale
+    return out, cx
+
+
+def runs_path(cells, cell: int = 4, ox: int = 0, oy: int = 0) -> str:
+    """Merge grid cells {(col,row)} into horizontal runs and return SVG path data."""
+    rows: dict[int, list[int]] = {}
+    for c, r in cells:
+        rows.setdefault(r, []).append(c)
+    d: list[str] = []
+    for r in sorted(rows):
+        cols = sorted(rows[r])
+        s = e = cols[0]
+        for c in cols[1:]:
+            if c == e + 1:
+                e = c
+            else:
+                d.append(f"M{ox + s * cell} {oy + r * cell}h{(e - s + 1) * cell}v{cell}h-{(e - s + 1) * cell}z")
+                s = e = c
+        d.append(f"M{ox + s * cell} {oy + r * cell}h{(e - s + 1) * cell}v{cell}h-{(e - s + 1) * cell}z")
+    return "".join(d)
+
+
+def ramp_pick(v: float, palette: list[str], t: int) -> str:
+    """Ordered-dither pick between adjacent palette colors (t = Bayer threshold 0..15)."""
+    v = 0.0 if v < 0 else 1.0 if v > 1 else v
+    q = v * (len(palette) - 1)
+    base = int(q)
+    frac = q - base
+    if base >= len(palette) - 1:
+        return palette[-1]
+    return palette[base + 1] if frac * 16 > t else palette[base]
+
+
+def grid_paths(grid: dict[tuple[int, int], str], cell: int = 4) -> str:
+    by_color: dict[str, set[tuple[int, int]]] = {}
+    for pos, color in grid.items():
+        by_color.setdefault(color, set()).add(pos)
+    out = []
+    for color, cells in by_color.items():
+        out.append(f'<path d="{runs_path(cells, cell)}" fill="{color}"/>')
+    return "\n  ".join(out)
+
+
+# ── header banner ──────────────────────────────────────────────────────────
+def build_header() -> str:
+    W, H, CELL = 850, 220, 4
+    COLS, ROWS = W // CELL, H // CELL
+    grid: dict[tuple[int, int], str] = {}
+
+    # 1) diagonal ordered-dither ramp (dark -> indigo)
+    ax, ay, bx, by = 110.0, -40.0, 880.0, 270.0
+    dx, dy = bx - ax, by - ay
+    den = dx * dx + dy * dy
+    ramp_pal = [BG, "#101010", "#151515", "#1B1B1B", "#242424", "#303030", "#3C3C3C", "#484848"]
+    for r in range(ROWS):
+        py = r * CELL + CELL / 2
+        for c in range(COLS):
+            px = c * CELL + CELL / 2
+            t = ((px - ax) * dx + (py - ay) * dy) / den
+            if t <= 0:
+                continue
+            T = BAYER[r % 4][c % 4]
+            color = ramp_pick(t, ramp_pal, T)
+            if color != BG:
+                grid[(c, r)] = color
+
+    # 2) radial dithered glow behind the planet
+    hcx, hcy = 712.0, 110.0
+    r_in, r_out = 64.0, 186.0
+    halo_pal = ["#2E2E2E", "#3A3A3A", "#484848", "#5A5A5A", "#6E6E6E", "#848484", "#9C9C9C", "#B4B4B4"]
+    for r in range(ROWS):
+        py = r * CELL + CELL / 2
+        for c in range(COLS):
+            px = c * CELL + CELL / 2
+            d = math.hypot(px - hcx, py - hcy)
+            if d >= r_out:
+                continue
+            hv = 1.0 if d <= r_in else (r_out - d) / (r_out - r_in)
+            hv = hv ** 1.35
+            T = BAYER[r % 4][c % 4]
+            if hv * 16 > T + 0.5:
+                T2 = BAYER[(r + 1) % 4][(c + 2) % 4]
+                grid[(c, r)] = ramp_pick(hv, halo_pal, T2)
+
+    # 3) dithered planet
+    ocx, ocy, orad = 712.0, 110.0, 58.0
+    orb_pal = ["#141414", "#222222", "#363636", "#525252", "#767676", "#A0A0A0", "#CCCCCC", WHITE]
+    lx, ly, lz = -0.48, -0.60, 0.64
+    ln = math.sqrt(lx * lx + ly * ly + lz * lz)
+    lx, ly, lz = lx / ln, ly / ln, lz / ln
+    for r in range(ROWS):
+        py = r * CELL + CELL / 2
+        for c in range(COLS):
+            px = c * CELL + CELL / 2
+            nx = (px - ocx) / orad
+            ny = (py - ocy) / orad
+            d2 = nx * nx + ny * ny
+            if d2 > 1.0:
+                continue
+            nz = math.sqrt(1.0 - d2)
+            lam = max(0.0, nx * lx + ny * ly + nz * lz)
+            b = 0.06 + 0.94 * (lam ** 1.2)
+            T = BAYER[r % 4][c % 4]
+            grid[(c, r)] = ramp_pick(b, orb_pal, T)
+
+    # 4) pixel stars (avoid text area and the planet)
+    rng = random.Random(90377)
+    star_colors = [MUTED, "#A8A8A8", "#BDBDBD", LIGHT, WHITE]
+    twinkles = []
+    placed = 0
+    attempts = 0
+    while placed < 26 and attempts < 800:
+        attempts += 1
+        c = rng.randrange(2, COLS - 2)
+        r = rng.randrange(2, ROWS - 2)
+        px, py = c * CELL + 2, r * CELL + 2
+        if 30 < px < 645 and 40 < py < 200:
+            continue
+        if math.hypot(px - ocx, py - ocy) < orad + 14:
+            continue
+        if any((c + dc, r + dr) in grid and grid.get((c + dc, r + dr)) in star_colors
+               for dc in (-1, 0, 1) for dr in (-1, 0, 1)):
+            continue
+        color = star_colors[rng.randrange(len(star_colors))]
+        big = placed % 6 == 0
+        cells = [(c, r)]
+        if big:
+            cells = [(c, r), (c - 1, r), (c + 1, r), (c, r - 1), (c, r + 1)]
+        for cc, rr in cells:
+            grid[(cc, rr)] = color
+        if placed % 5 == 0:
+            twinkles.append((cells, color, 2.4 + rng.random() * 2.2, rng.random() * 2.5))
+        placed += 1
+
+    twinkle_keys = {pos for cells, _, _, _ in twinkles for pos in cells}
+    static_grid = {pos: col for pos, col in grid.items() if pos not in twinkle_keys}
+
+    body: list[str] = []
+    body.append(f'<rect width="{W}" height="{H}" rx="12" fill="{BG}"/>')
+    body.append(f'<g clip-path="url(#card)">')
+    body.append(grid_paths(static_grid, CELL))
+    for cells, color, dur, begin in twinkles:
+        body.append(
+            f'<path d="{runs_path(set(cells), CELL)}" fill="{color}">'
+            f'<animate attributeName="opacity" values="1;0.2;1" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
+            f'</path>'
+        )
+
+    # pixel text block
+    tx = 44
+    name = "LEAN ADRIAN MURILLO"
+    text_els: list[str] = []
+
+    # name with checker-dither drop shadow
+    text_els.append(
+        f'<path d="{text_path(name, tx + 5, 81, 5)}" fill="url(#dsh)" opacity="0.8"/>'
+    )
+    text_els.append(f'<path d="{text_path(name, tx, 76, 5)}" fill="{WHITE}"/>')
+
+    # role line
+    text_els.append(
+        f'<path d="{text_path("FULL-STACK DEV / CV RESEARCHER", tx, 140, 2)}" fill="{LIGHT}"/>'
+    )
+
+    # top-left tag + prompt
+    text_els.append(f'<path d="{text_path("90377.SEDNA", tx, 20, 2)}" fill="{MUTED}"/>')
+    text_els.append(f'<path d="{text_path("> WHOAMI", tx, 50, 2)}" fill="{LIGHT}"/>')
+
+    # line 3 segments
+    segs, end_x = segments(
+        [
+            (">", LIGHT),
+            (" LOC: ", MUTED),
+            ("DAVAO CITY, PH", LIGHT),
+            ("   >", LIGHT),
+            (" STATUS: ", MUTED),
+            ("ACTIVE", WHITE),
+        ],
+        tx,
+        170,
+        2,
+    )
+    for d, color in segs:
+        text_els.append(f'<path d="{d}" fill="{color}"/>')
+
+    body.append('<g shape-rendering="crispEdges">')
+    body.extend(text_els)
+    body.append('</g>')
+
+    # blinking cursor after line 3
+    body.append(
+        f'<rect x="{end_x + 4}" y="170" width="10" height="14" fill="{WHITE}">'
+        f'<animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>'
+        f'</rect>'
+    )
+
+    # dithered accent bar under the name
+    bar_cells: dict[str, set[tuple[int, int]]] = {}
+    bar_pal = [MUTED, "#B0B0B0", WHITE]
+    bar_row = 30  # y = 120
+    for i in range(72):
+        col = 11 + i  # x = 44
+        d = min(1.0, (i + 1) / 12.0)
+        T = BAYER[bar_row % 4][col % 4]
+        if d * 16 > T + 0.5:
+            T2 = BAYER[(bar_row + 1) % 4][(col + 2) % 4]
+            color = ramp_pick(i / 71.0, bar_pal, T2)
+            bar_cells.setdefault(color, set()).add((col, bar_row))
+    for color, cells in bar_cells.items():
+        body.append(f'<path d="{runs_path(cells, CELL)}" fill="{color}"/>')
+
+    # corner pixel brackets
+    body.append(f'<path d="M12 12h20v4h-20zM12 12h4v20h-4z" fill="{LIGHT}"/>')
+    body.append(f'<path d="M834 204h-20v-4h20zM834 204h-4v-20h4z" fill="{MID}"/>')
+
+    body.append("</g>")
+
+    # frame
+    body.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="11" fill="none" stroke="{BORDER}" stroke-width="1.5"/>')
+
+    defs = (
+        f'<defs>'
+        f'<clipPath id="card"><rect width="{W}" height="{H}" rx="12"/></clipPath>'
+        f'<pattern id="dsh" width="8" height="8" patternUnits="userSpaceOnUse">'
+        f'<rect width="4" height="4" fill="#666666"/><rect x="4" y="4" width="4" height="4" fill="#666666"/>'
+        f'</pattern>'
+        f'</defs>'
+    )
+
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lean Adrian Murillo">\n'
+        f"  {defs}\n  "
+        + "\n  ".join(body)
+        + "\n</svg>\n"
+    )
+
+
+# ── divider ────────────────────────────────────────────────────────────────
+def build_divider() -> str:
+    W, H, CELL = 850, 12, 4
+    COLS = W // CELL
+    pal = [MUTED, "#B0B0B0", WHITE]
+    grid: dict[tuple[int, int], str] = {}
+    for r in range(2):
+        for c in range(COLS):
+            d = min(1.0, (c + 1) / 18.0, (COLS - c) / 18.0)
+            T = BAYER[(r + 2) % 4][c % 4]
+            if d * 16 > T + 0.5:
+                T2 = BAYER[(r + 1) % 4][(c + 2) % 4]
+                grid[(c, r)] = ramp_pick(c / (COLS - 1), pal, T2)
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">\n'
+        f'  <g shape-rendering="crispEdges">{grid_paths(grid, CELL)}</g>\n'
+        f"</svg>\n"
+    )
+
+
+# ── pixel buttons ──────────────────────────────────────────────────────────
+def build_button(label: str, accent: str) -> str:
+    scale, tracking = 2, 1
+    prompt = "> "
+    tw = text_width(prompt + label, scale, tracking)
+    pad_x, h = 18, 38
+    w = tw + pad_x * 2
+    W, H = w + 4, h + 4  # room for the dithered drop shadow
+    y_text = (h - 14) // 2
+
+    outer = f"M4 0H{w - 4}L{w} 4V{h - 4}L{w - 4} {h}H4L0 {h - 4}V4Z"
+    inner = f"M5 2H{w - 5}L{w - 2} 5V{h - 5}L{w - 5} {h - 2}H5L2 {h - 5}V5Z"
+
+    d_prompt = text_path(prompt, pad_x, y_text, scale, tracking)
+    d_label = text_path(label, pad_x + text_width(prompt, scale, tracking) + tracking * scale, y_text, scale, tracking)
+
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{label.title()}">\n'
+        f'  <defs><pattern id="sh" width="4" height="4" patternUnits="userSpaceOnUse">'
+        f'<rect width="2" height="2" fill="{accent}"/><rect x="2" y="2" width="2" height="2" fill="{accent}"/>'
+        f"</pattern></defs>\n"
+        f'  <path d="{outer}" transform="translate(3 3)" fill="url(#sh)" opacity="0.8"/>\n'
+        f'  <g shape-rendering="crispEdges">\n'
+        f'    <path d="{outer}" fill="{accent}"/>\n'
+        f'    <path d="{inner}" fill="{PANEL}"/>\n'
+        f'    <path d="{d_prompt}" fill="{accent}"/>\n'
+        f'    <path d="{d_label}" fill="{WHITE}"/>\n'
+        f"  </g>\n"
+        f"</svg>\n"
+    )
+
+
+def main() -> None:
+    (OUT / "header.svg").write_text(build_header(), encoding="utf-8")
+    (OUT / "divider.svg").write_text(build_divider(), encoding="utf-8")
+    (OUT / "btn-portfolio.svg").write_text(build_button("PORTFOLIO", "#E6E6E6"), encoding="utf-8")
+    (OUT / "btn-email.svg").write_text(build_button("EMAIL", "#B4B4B4"), encoding="utf-8")
+    (OUT / "btn-connect.svg").write_text(build_button("CONNECT", "#8E8E8E"), encoding="utf-8")
+    for name in ("header.svg", "divider.svg", "btn-portfolio.svg", "btn-email.svg", "btn-connect.svg"):
+        print(f"wrote assets/{name} ({(OUT / name).stat().st_size / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()
