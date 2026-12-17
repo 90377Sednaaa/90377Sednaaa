@@ -21,8 +21,8 @@ jobs:
         with:
           github_user_name: 90377Sednaaa
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?color_snake=#E0A6C8&color_dots=#161426,#2E2654,#564799,#8B7FD6,#6FD6C1
+            dist/contribution-snake-light.svg?color_snake=#3A3A3A&color_dots=#EBEBEB,#CFCFCF,#A3A3A3,#6E6E6E,#3D3D3D
+            dist/contribution-snake-dark.svg?color_snake=#F2F2F2&color_dots=#161616,#2E2E2E,#4A4A4A,#7C7C7C,#C4C4C4
 
       - name: Push to Output Branch
         uses: crazy-max/ghaction-github-pages@v3.1.0

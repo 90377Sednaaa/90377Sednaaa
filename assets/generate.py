@@ -287,18 +287,17 @@ def build_header() -> str:
 
     # name with checker-dither drop shadow
     text_els.append(
-        f'<path d="{text_path(name, tx + 5, 81, 5)}" fill="url(#dsh)" opacity="0.8"/>'
+        f'<path d="{text_path(name, tx + 5, 61, 5)}" fill="url(#dsh)" opacity="0.8"/>'
     )
-    text_els.append(f'<path d="{text_path(name, tx, 76, 5)}" fill="{WHITE}"/>')
+    text_els.append(f'<path d="{text_path(name, tx, 56, 5)}" fill="{WHITE}"/>')
 
     # role line
     text_els.append(
-        f'<path d="{text_path("FULL-STACK DEV / CV RESEARCHER", tx, 140, 2)}" fill="{LIGHT}"/>'
+        f'<path d="{text_path("FULL-STACK DEV / CV RESEARCHER", tx, 120, 2)}" fill="{LIGHT}"/>'
     )
 
-    # top-left tag + prompt
+    # top-left tag
     text_els.append(f'<path d="{text_path("90377.SEDNA", tx, 20, 2)}" fill="{MUTED}"/>')
-    text_els.append(f'<path d="{text_path("> WHOAMI", tx, 50, 2)}" fill="{LIGHT}"/>')
 
     # line 3 segments
     segs, end_x = segments(
@@ -306,12 +305,9 @@ def build_header() -> str:
             (">", LIGHT),
             (" LOC: ", MUTED),
             ("DAVAO CITY, PH", LIGHT),
-            ("   >", LIGHT),
-            (" STATUS: ", MUTED),
-            ("ACTIVE", WHITE),
         ],
         tx,
-        170,
+        150,
         2,
     )
     for d, color in segs:
@@ -323,7 +319,7 @@ def build_header() -> str:
 
     # blinking cursor after line 3
     body.append(
-        f'<rect x="{end_x + 4}" y="170" width="10" height="14" fill="{WHITE}">'
+        f'<rect x="{end_x + 4}" y="150" width="10" height="14" fill="{WHITE}">'
         f'<animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>'
         f'</rect>'
     )
@@ -331,7 +327,7 @@ def build_header() -> str:
     # dithered accent bar under the name
     bar_cells: dict[str, set[tuple[int, int]]] = {}
     bar_pal = [MUTED, "#B0B0B0", WHITE]
-    bar_row = 30  # y = 120
+    bar_row = 25  # y = 100
     for i in range(72):
         col = 11 + i  # x = 44
         d = min(1.0, (i + 1) / 12.0)

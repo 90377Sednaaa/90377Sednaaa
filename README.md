@@ -45,8 +45,8 @@ IT Specialist — **Java** · **Databases** · **Network Security** — Certipor
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/github-contribution-grid-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/github-contribution-grid-snake.svg" />
-    <img alt="Contribution snake" src="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/github-contribution-grid-snake-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/contribution-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/contribution-snake-light.svg" />
+    <img alt="Contribution snake" src="https://raw.githubusercontent.com/90377Sednaaa/90377Sednaaa/output/contribution-snake-dark.svg" width="100%" />
   </picture>
 </div>
